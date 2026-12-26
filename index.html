@@ -1,0 +1,55 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Satranç Oyunum</title>
+  <style>
+    body {
+      margin: 0;
+      background: #191e30;
+      color: white;
+      font-family: Arial, sans-serif;
+      text-align: center;
+    }
+
+    h1 { margin-top: 25px; }
+
+    canvas {
+      width: min(90vw, 560px);
+      height: min(90vw, 560px);
+      border-radius: 8px;
+      touch-action: manipulation;
+    }
+
+    button {
+      padding: 15px 25px;
+      margin: 10px;
+      border: 0;
+      border-radius: 10px;
+      font-size: 17px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h1>♟ SATRANÇ</h1>
+
+  <div id="menu">
+    <button onclick="startGame(1)">İKİ KİŞİLİK OYNA</button>
+    <br>
+    <button onclick="startGame(2)">BİLGİSAYARLA OYNA</button>
+  </div>
+
+  <canvas id="chess" width="560" height="560"
+    style="display:none"></canvas>
+
+  <h3 id="message">Oyuna hoş geldin!</h3>
+
+  <button onclick="newGame()">YENİDEN BAŞLAT</button>
+  <button onclick="goMenu()">ANA MENÜ</button>
+
+  <script src="oyun.js"></script>
+</body>
+</html>
