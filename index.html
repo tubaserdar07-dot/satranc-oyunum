@@ -2,54 +2,200 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Satranç Oyunum</title>
-  <style>
-    body {
-      margin: 0;
-      background: #191e30;
-      color: white;
-      font-family: Arial, sans-serif;
-      text-align: center;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Satranç Oyunum</title>
 
-    h1 { margin-top: 25px; }
+<style>
+* { box-sizing: border-box; }
 
-    canvas {
-      width: min(90vw, 560px);
-      height: min(90vw, 560px);
-      border-radius: 8px;
-      touch-action: manipulation;
-    }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #191e30;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
 
-    button {
-      padding: 15px 25px;
-      margin: 10px;
-      border: 0;
-      border-radius: 10px;
-      font-size: 17px;
-      cursor: pointer;
-    }
-  </style>
+.menu { padding-top: 65px; }
+
+h1 {
+  font-size: 48px;
+  letter-spacing: 5px;
+  margin: 35px 0;
+}
+
+button { cursor: pointer; }
+
+.menu button {
+  display: block;
+  width: min(440px, 85%);
+  margin: 35px auto;
+  padding: 25px;
+  border: none;
+  border-radius: 16px;
+  color: white;
+  font-size: 23px;
+  font-weight: bold;
+}
+
+.two-player { background: #1e9c69; }
+.computer { background: #3268c7; }
+
+#game {
+  display: none;
+  padding: 5px 8px 12px;
+}
+
+.game-title {
+  font-size: 25px;
+  color: #e8c47d;
+  margin: 5px;
+}
+
+.status {
+  margin: 7px auto;
+  font-size: 18px;
+  color: #f3d58c;
+  min-height: 22px;
+}
+
+/* TAHTANIN VE KARELERİN BOYUTU SABİT */
+
+.board {
+  width: min(650px, 94vw, calc(100vh - 160px));
+  aspect-ratio: 1 / 1;
+  margin: 8px auto;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  border: 7px solid #50351f;
+  box-shadow: 0 12px 35px #0009;
+  overflow: hidden;
+}
+
+.square {
+  border: none;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+
+.light { background: #eeddb8; }
+.dark { background: #805438; }
+
+.square.selected {
+  box-shadow: inset 0 0 0 5px #ffd447;
+}
+
+.square.move::after {
+  content: "";
+  position: absolute;
+  width: 23%;
+  height: 23%;
+  border-radius: 50%;
+  background: #2cbd70aa;
+}
+
+.square.capture::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 5px solid #e3b32f;
+  border-radius: 50%;
+}
+
+/* SADECE TAŞLAR KÜÇÜLDÜ */
+
+.piece {
+  position: relative;
+  z-index: 2;
+  display: block;
+  font-family: "DejaVu Sans", "Segoe UI Symbol", serif;
+  font-size: clamp(25px, 5.6vw, 44px);
+  line-height: 1;
+  transform: scale(0.95);
+  user-select: none;
+}
+
+.white-piece {
+  color: #fff9e9;
+  -webkit-text-stroke: 1.2px #66533b;
+  text-shadow: 0 3px 3px #0009;
+}
+
+.black-piece {
+  color: #171b25;
+  -webkit-text-stroke: 1.2px #d0b77e;
+  text-shadow: 0 3px 4px #000;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin: 12px auto;
+}
+
+.controls button {
+  background: #b58b45;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 9px;
+  font-size: 15px;
+  font-weight: bold;
+}
+
+.help {
+  color: #c2c5d0;
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+@media(max-width: 500px) {
+  .board {
+    width: min(96vw, calc(100vh - 155px));
+    border-width: 5px;
+  }
+
+  .piece {
+    font-size: clamp(25px, 5.6vw, 44px);
+  }
+
+  h1 { font-size: 34px; }
+}
+</style>
 </head>
-<body>
-  <h1>♟ SATRANÇ</h1>
 
-  <div id="menu">
-    <button onclick="startGame(1)">İKİ KİŞİLİK OYNA</button>
-    <br>
-    <button onclick="startGame(2)">BİLGİSAYARLA OYNA</button>
+<body>
+
+<div id="menu" class="menu">
+  <h1>SATRANÇ</h1>
+  <button class="two-player" onclick="startGame(1)">İKİ KİŞİLİK OYNA</button>
+  <button class="computer" onclick="startGame(2)">BİLGİSAYARLA OYNA</button>
+</div>
+
+<div id="game">
+  <h2 class="game-title">♟ SATRANÇ ♟</h2>
+  <div id="status" class="status">BEYAZIN SIRASI</div>
+  <div id="board" class="board"></div>
+
+  <div class="controls">
+    <button onclick="startGame(mode)">YENİDEN BAŞLAT</button>
+    <button onclick="goMenu()">ANA MENÜ</button>
   </div>
 
-  <canvas id="chess" width="560" height="560"
-    style="display:none"></canvas>
+  <div class="help">Sarı: Seçilen taş | Yeşil: Geçerli hamle</div>
+</div>
 
-  <h3 id="message">Oyuna hoş geldin!</h3>
+<script src="oyun.js"></script>
 
-  <button onclick="newGame()">YENİDEN BAŞLAT</button>
-  <button onclick="goMenu()">ANA MENÜ</button>
-
-  <script src="oyun.js"></script>
 </body>
 </html>
